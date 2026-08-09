@@ -539,5 +539,29 @@ namespace VainFacadeTest
             UsePower(ra,1);
             QuickHPCheck(-5);
         }
+
+        [Test()]
+        public void TestEmptyWellLimited()
+        {
+            SetupGameController("Omnitron", "Legacy", "Bunker", "Tempest", "VainFacadePlaytest.TheMidnightBazaar");
+            StartGame();
+
+            //At the end of the environment turn, a player draws or discards 2 cards. If a card is discarded this way, discard a card from under this card. Otherwise a player puts a card from their hand under this card.
+            //Test to make sure you can move a copy of a limited card already in play under the Well.
+
+            Card well = PlayCard("TheEmptyWell");
+            Card ray = PutOnDeck("DisintegrationRay");
+            Card EMR = PutOnDeck("ElectroMagneticRailgun");
+            Card fort1 = PlayCard("Fortitude");
+            Card fort2 = GetCard("Fortitude", 0, (Card c) => c != fort1);
+            Card fort3 = GetCard("Fortitude", 0, (Card c) => c != fort1 && c != fort2);
+            MoveAllCardsFromHandToDeck(legacy);
+            PutOnDeck(legacy,fort2);
+            PutOnDeck(legacy,fort3);
+            DecisionSelectFunction = 1;
+
+            GoToEndOfTurn(FindEnvironment());
+            AssertNumberOfCardsAtLocation(well.UnderLocation, 1);
+        }
     }
 }
