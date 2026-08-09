@@ -158,7 +158,7 @@ namespace VainFacadePlaytest.TheMidnightBazaar
                 {
                     TurnTaker PutInWell = GetSelectedTurnTaker(TurnTakerResults2);
                     HeroTurnTakerController PutInWellhttc = FindHeroTurnTakerController(PutInWell.ToHero());
-                    coroutine = base.GameController.SelectCardFromLocationAndMoveIt(PutInWellhttc, PutInWell.ToHero().Hand, new LinqCardCriteria((Card c) => true), new MoveCardDestination[] { new MoveCardDestination(this.Card.UnderLocation) }, cardSource: GetCardSource());
+                    coroutine = base.GameController.SelectCardFromLocationAndMoveIt(PutInWellhttc, PutInWell.ToHero().Hand, new LinqCardCriteria((Card c) => true), new MoveCardDestination[] { new MoveCardDestination(this.Card.UnderLocation) }, playIfMovingToPlayArea: false, cardSource: GetCardSource());
                     if (base.UseUnityCoroutines)
                     {
                         yield return base.GameController.StartCoroutine(coroutine);
