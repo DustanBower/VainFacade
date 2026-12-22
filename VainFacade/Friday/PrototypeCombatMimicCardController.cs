@@ -91,17 +91,24 @@ namespace VainFacadePlaytest.Friday
                             AddThisCardControllerToList(CardControllerListType.ReplacesTurnTakerController);
                             AddThisCardControllerToList(CardControllerListType.ReplacesCardSource);
                             _cardSources = new Dictionary<Power, CardSource>();
-                            _makeDecisionTrigger = AddTrigger((MakeDecisionAction d) => d.Decision is UsePowerDecision && d.Decision.CardSource.CardController == this, PowerChosenResponse, new TriggerType[1]
+                            //_makeDecisionTrigger = AddTrigger((MakeDecisionAction d) => d.Decision is UsePowerDecision && d.Decision.CardSource.CardController == this, PowerChosenResponse, new TriggerType[1]
+                            //{
+                            //TriggerType.Hidden
+                            //}, TriggerTiming.After);
+
+                            _makeDecisionTrigger = AddTrigger((UsePowerAction d) => d.CardSource.CardController == this, PowerChosenResponse, new TriggerType[1]
                             {
                             TriggerType.Hidden
-                            }, TriggerTiming.After);
+                            }, TriggerTiming.Before);
 
                             if (damagedCard.PromoIdentifierOrIdentifier == "CompletionistGuiseCharacter")
                             {
                                 _replaceGuiseMessageTrigger = AddTrigger<MessageAction>((MessageAction m) => m.CardSource != null && m.CardSource.Card.PromoIdentifierOrIdentifier == "CompletionistGuiseCharacter", ReplaceGuiseMessage, new TriggerType[2] { TriggerType.CancelAction, TriggerType.Hidden }, TriggerTiming.Before);
                             }
 
-                            coroutine = base.GameController.SelectAndUsePower(DecisionMaker, true, (Power p) => p.CardSource != null && p.CardSource.Card.Location.HighestRecursiveLocation == damagedTT.PlayArea && p.CardController.Card.Location.HighestRecursiveLocation == damagedTT.PlayArea, allowAnyHeroPower: true, cardSource: GetCardSource());
+                            //coroutine = base.GameController.SelectAndUsePower(DecisionMaker, true, (Power p) => p.CardSource != null && p.CardSource.Card.Location.HighestRecursiveLocation == damagedTT.PlayArea && p.CardController.Card.Location.HighestRecursiveLocation == damagedTT.PlayArea, allowAnyHeroPower: true, cardSource: GetCardSource());
+                            List<SelectCardDecision> cardResults = new List<SelectCardDecision>();
+                            coroutine = base.GameController.SelectCardAndStoreResults(DecisionMaker, SelectionType.Custom, new LinqCardCriteria((Card c) => c.HasPowers && c.Location.HighestRecursiveLocation == damagedTT.PlayArea && c.IsInPlayAndHasGameText), cardResults, true, cardSource: GetCardSource());
                             if (base.UseUnityCoroutines)
                             {
                                 yield return base.GameController.StartCoroutine(coroutine);
@@ -109,6 +116,19 @@ namespace VainFacadePlaytest.Friday
                             else
                             {
                                 base.GameController.ExhaustCoroutine(coroutine);
+                            }
+
+                            if (DidSelectCard(cardResults))
+                            {
+                                coroutine = SelectWhichPower(GetSelectedCard(cardResults));
+                                if (base.UseUnityCoroutines)
+                                {
+                                    yield return base.GameController.StartCoroutine(coroutine);
+                                }
+                                else
+                                {
+                                    base.GameController.ExhaustCoroutine(coroutine);
+                                }
                             }
 
                             RemoveTrigger(_makeDecisionTrigger);
@@ -132,11 +152,31 @@ namespace VainFacadePlaytest.Friday
             }
         }
 
-        private IEnumerator PowerChosenResponse(MakeDecisionAction d)
+        //private IEnumerator PowerChosenResponse(MakeDecisionAction d)
+        //{
+        //    if (d != null)
+        //    {
+        //        _powerChosen = (d.Decision as UsePowerDecision).SelectedPower;
+        //        if (_powerChosen != null)
+        //        {
+        //            _powerChosen.TurnTakerController = base.TurnTakerController;
+        //            if (_powerChosen.CardSource != null)
+        //            {
+        //                _powerChosen.CardSource.AddAssociatedCardSource(GetCardSource());
+        //                _powerChosen.CardSource.CardController.OverrideAllowReplacements = true;
+        //            }
+        //        }
+        //    }
+        //    yield return null;
+        //}
+
+        private IEnumerator PowerChosenResponse(UsePowerAction d)
         {
+            //New version of this function to make the new decision functionality work.
+            //Requires new version since the new decision is not a UsePowerDecision, so the trigger triggers off of a UsePowerAction instead of MakeDecisionAction
             if (d != null)
             {
-                _powerChosen = (d.Decision as UsePowerDecision).SelectedPower;
+                _powerChosen = d.Power;
                 if (_powerChosen != null)
                 {
                     _powerChosen.TurnTakerController = base.TurnTakerController;
@@ -253,8 +293,66 @@ namespace VainFacadePlaytest.Friday
                     Console.WriteLine("Prototype Combat Mimic requesting custom decision text from " + source.Card.Title);
                     return source.CardController.GetCustomDecisionText(decision);
                 }
+                else if (decision is SelectWordDecision || decision is SelectCardDecision)
+                {
+                    return new CustomDecisionText(
+                    $"Select which power to use",
+                    $"{decision.DecisionMaker.Name} is selecting a power to use",
+                    $"Vote for a power to use",
+                    $"a power to use"
+                    );
+                }
             }
             return null;
+        }
+
+        private IEnumerator SelectWhichPower(Card selectedCard)
+        {
+            //Select a power to use on the selected card
+            int? index = 0;
+            IEnumerator coroutine;
+            //Use GetAllPowersForCardController() instead of selectedCard.AllPowers so that granted powers are included
+            IEnumerable<string> powers = base.GameController.GetAllPowersForCardController(FindCardController(selectedCard), DecisionMaker).Select((Power p) => p.Description);
+            if (powers.Count() > 1)
+            {
+                //If the card has more than 1 power, select which one to use
+                List<SelectWordDecision> results = new List<SelectWordDecision>();
+                coroutine = base.GameController.SelectWord(DecisionMaker, powers, SelectionType.Custom, results, true, new Card[] { this.CardWithoutReplacements }, GetCardSource());
+                if (base.UseUnityCoroutines)
+                {
+                    yield return base.GameController.StartCoroutine(coroutine);
+                }
+                else
+                {
+                    base.GameController.ExhaustCoroutine(coroutine);
+                }
+
+                if (results.Count() > 0)
+                {
+                    string selectedPower = results.FirstOrDefault().SelectedWord;
+                    index = powers.IndexOf(selectedPower);
+                }
+            }
+            else
+            {
+                //If the card has only 1 power, use that one.
+                index = 0;
+            }
+
+            if (index.HasValue)
+            {
+                //Use the selected power.
+                coroutine = base.GameController.UsePower(selectedCard, (int)index, true, GetCardSource(), DecisionMaker);
+                if (base.UseUnityCoroutines)
+                {
+                    yield return base.GameController.StartCoroutine(coroutine);
+                }
+                else
+                {
+                    base.GameController.ExhaustCoroutine(coroutine);
+                }
+            }
+            
         }
     }
 }
