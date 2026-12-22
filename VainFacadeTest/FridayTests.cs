@@ -48,6 +48,56 @@ namespace VainFacadeTest
             Assert.AreEqual(32, friday.CharacterCard.HitPoints);
         }
 
+        #region Modified Decision Logic
+        protected Card SelectFirstCard;
+        protected Card SelectSecondCard;
+        protected Card SelectThirdCard;
+        protected int DecisionIndex = 1;
+        protected int NumberOfCardsToSelect;
+
+        protected IEnumerator NewDecisions(IDecision decision)
+        {
+            if (decision is SelectCardDecision && ((SelectCardDecision)decision).CardSource.Card.Identifier == "ProteanDoom")
+            {
+                if (DecisionIndex == 1)
+                {
+                    decision.SelectedCard = SelectFirstCard;
+                    DecisionIndex = 2;
+                }
+                else if (DecisionIndex == 2)
+                {
+                    if (NumberOfCardsToSelect == 1)
+                    {
+                        ((SelectCardDecision)decision).FinishedSelecting = true;
+                    }
+                    else
+                    {
+                        decision.SelectedCard = SelectSecondCard;
+                        DecisionIndex = 3;
+                    }
+                }
+                else if (DecisionIndex == 3)
+                {
+                    if (NumberOfCardsToSelect == 2)
+                    {
+                        ((SelectCardDecision)decision).FinishedSelecting = true;
+                    }
+                    else
+                    {
+                        decision.SelectedCard = SelectThirdCard;
+                    }
+                }
+            }
+            else
+            {
+                RunCoroutine(base.MakeDecisions(decision));
+            }
+
+            yield return null;
+        }
+        #endregion
+
+        #region Character Card
         [Test()]
         public void TestFridayInnatePower1()
         {
@@ -119,7 +169,9 @@ namespace VainFacadeTest
             UseIncapacitatedAbility(friday, 2);
             QuickHandCheck(1);
         }
+        #endregion
 
+        #region Adaptive Endoskeleton
         [Test()]
         public void TestAdaptiveEndoskeletonLightning()
         {
@@ -191,7 +243,9 @@ namespace VainFacadeTest
             DealDamage(akash, friday, 1, DamageType.Energy);
             QuickHPCheck(-1);
         }
+        #endregion
 
+        #region Anything You Can Do
         [Test()]
         public void TestAnythingYouCanDoLightning()
         {
@@ -316,7 +370,9 @@ namespace VainFacadeTest
             PlayCard("LeadFromTheFront");
             AssertInHand(better);
         }
+        #endregion
 
+        #region Built For War
         [Test()]
         public void TestBuiltForWarReduce()
         {
@@ -421,7 +477,9 @@ namespace VainFacadeTest
             AssertInDeck(damsel);
             QuickShuffleCheck(1);
         }
+        #endregion
 
+        #region Damsel in Distress
         [Test()]
         public void TestDamselInDistress()
         {
@@ -525,7 +583,9 @@ namespace VainFacadeTest
             QuickHPCheck(-1);
             AssertIsInPlay(damsel);
         }
+        #endregion
 
+        #region Doppelganger
         [Test()]
         public void TestDoppelgangerDiscard()
         {
@@ -762,7 +822,9 @@ namespace VainFacadeTest
             AssertOnTopOfLocation(certain, scionDeck);
             AssertOnTopOfLocation(aeon, scionDeck, 1);
         }
+        #endregion
 
+        #region Dracimp R9A3 Arm Cannon
         [Test()]
         public void TestDracimpR9A3ArmCannon()
         {
@@ -829,7 +891,9 @@ namespace VainFacadeTest
             DealDamage(legacy, arboreal, 2, DamageType.Melee);
             QuickHPCheck(-1, -1, -1);
         }
+        #endregion
 
+        #region Energy Replication
         [Test()]
         public void TestEnergyReplicationLightning()
         {
@@ -895,7 +959,9 @@ namespace VainFacadeTest
             DealDamage(ra, ra, 2, DamageType.Melee);
             QuickHPCheck(-2);
         }
+        #endregion
 
+        #region I Can Do Better
         [Test()]
         public void TestICanDoBetter()
         {
@@ -977,7 +1043,9 @@ namespace VainFacadeTest
             UsePower(better);
             QuickHandCheck(2);
         }
+        #endregion
 
+        #region Protean Doom
         [Test()]
         public void TestProteanDoomPlay()
         {
@@ -1012,53 +1080,6 @@ namespace VainFacadeTest
             QuickHPStorage(akash);
             DealDamage(legacy, akash, 2, DamageType.Melee);
             QuickHPCheck(-1);
-        }
-
-        protected Card SelectFirstCard;
-        protected Card SelectSecondCard;
-        protected Card SelectThirdCard;
-        protected int DecisionIndex = 1;
-        protected int NumberOfCardsToSelect;
-
-        protected IEnumerator NewDecisions(IDecision decision)
-        {
-            if (decision is SelectCardDecision && ((SelectCardDecision)decision).CardSource.Card.Identifier == "ProteanDoom")
-            {
-                if (DecisionIndex == 1)
-                {
-                    decision.SelectedCard = SelectFirstCard;
-                    DecisionIndex = 2;
-                }
-                else if (DecisionIndex == 2)
-                {
-                    if (NumberOfCardsToSelect == 1)
-                    {
-                        ((SelectCardDecision)decision).FinishedSelecting = true;
-                    }
-                    else
-                    {
-                        decision.SelectedCard = SelectSecondCard;
-                        DecisionIndex = 3;
-                    }
-                }
-                else if (DecisionIndex == 3)
-                {
-                    if (NumberOfCardsToSelect == 2)
-                    {
-                        ((SelectCardDecision)decision).FinishedSelecting = true;
-                    }
-                    else
-                    {
-                        decision.SelectedCard = SelectThirdCard;
-                    }
-                }
-            }
-            else
-            {
-                RunCoroutine(base.MakeDecisions(decision));
-            }
-
-            yield return null;
         }
 
         [Test()]
@@ -1137,7 +1158,9 @@ namespace VainFacadeTest
             UsePower("ProteanDoom");
             AssertInHand(grim);
         }
+        #endregion
 
+        #region Prototype Combat Mimic
         [Test()]
         public void TestPrototypeCombatMimic()
         {
@@ -1191,11 +1214,13 @@ namespace VainFacadeTest
 
             //Check whether Prototype Combat Mimic lets Friday use the power granted from Micro Assembler
             DecisionYesNo = true;
-            DecisionPowerIndex = 1;
+            DecisionSelectWord = "Discard a card. Then, search your deck for an equipment card and put it either into your hand or into play. Then shuffle your deck.";
             GoToEndOfTurn(bunker);
             AssertNumberOfCardsInPlay(friday, 3);
         }
+        #endregion
 
+        #region Ruthless Machine
         [Test()]
         public void TestRuthlessMachine()
         {
@@ -1257,7 +1282,9 @@ namespace VainFacadeTest
             QuickHPCheck(-2);
             QuickHandCheck(1);
         }
+        #endregion
 
+        #region T913 Exdim Reaper Armor
         [Test()]
         public void TestT913ExdimReaperArmorReduction()
         {
@@ -1344,7 +1371,9 @@ namespace VainFacadeTest
             GoToEndOfTurn(friday);
             QuickHPCheck(-1, -1, -1, -1);
         }
+        #endregion
 
+        #region Unstable Circuitry
         [Test()]
         public void TestUnstableCircuitryNoDraw()
         {
@@ -1391,7 +1420,9 @@ namespace VainFacadeTest
             QuickHandCheck(2);
             QuickShuffleCheck(1);
         }
+        #endregion
 
+        #region Vessel of Destruction
         [Test()]
         public void TestVesselOfDestructionDestroyDamage()
         {
@@ -1474,6 +1505,7 @@ namespace VainFacadeTest
             AssertInTrash(ring);
             AssertIsInPlay(flak);
         }
+        #endregion
 
         //[Test()]
         //public void TestMercenarySquad()
