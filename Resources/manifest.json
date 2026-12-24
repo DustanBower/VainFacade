@@ -1,9 +1,9 @@
 {
-    "title": "Vain Facade (beta)",
+    "title": "Vain Facade",
     "author": "Tonitrus",
     "description": [
       "Vain Facade is a custom expansion for Sentinels of the Multiverse.",
-      "Decks on this mod are considered to be in Beta. They've been extensively tested by me and tested by others as well. They have placeholder art, including all cutouts. They may require minor tweaks but are not expected to change unless issues arise. I am conservative on my designations, so what I call Beta, most would probably consider finalized. I'm doing a minor simplification pass and will be marking things as final once that's done.",
+      "Decks have been extensively tested by me and tested by others as well. They have placeholder art, including all cutouts. They may require minor tweaks but are not expected to change unless issues arise.",
       "Music for Environments and Villains is done.",
       "Decks in earlier states are available on my TTS mod.",
       "Discord for bugs, etc.: https://discord.gg/xP5h3cVR3s",
@@ -32,13 +32,13 @@
       "Villains:",
       "  The Baroness - A vampire with centuries of experience defeating foes via physical strength and magic (difficulty 4 - intended to be very difficult but engaging and hard to predict)",
       "  Blitz - A former college football player doomed to attract electricity, who now directs his rage toward taking down 'fake heroes' like the one who caused his predicament. (difficulty 2)",
-      "  Doomsayer - A sinister stranger who inserts himself into the lives of others and twists both words and fates (difficulty 2)",
-      "  Grandfather - A time-traveler from the future who just won't stop messing with the past (difficulty 3)"
+      "  Doomsayer (Beta) - A sinister stranger who inserts himself into the lives of others and twists both words and fates (difficulty 2)",
+      "  Grandfather (Beta) - A time-traveler from the future who just won't stop messing with the past (difficulty 3)"
     ],
     "namespace": "VainFacadePlaytest",
     "dll": "VainFacadePlaytest.dll",
     "publishedFileId": 2835111137,
-    "version": "0.24.9",
+    "version": "1.0",
     "color": "232370",
     "manualTags": [],
     "decks": {
